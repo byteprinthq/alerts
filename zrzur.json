@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "kinds": [
+    {
+      "id": "message",
+      "group": "servers",
+      "for": [
+        "person"
+      ],
+      "on": true,
+      "mail": false
+    },
+    {
+      "id": "crash",
+      "group": "servers",
+      "for": [
+        "person"
+      ],
+      "on": true,
+      "mail": false
+    },
+    {
+      "id": "offline",
+      "group": "servers",
+      "for": [
+        "person"
+      ],
+      "on": true,
+      "mail": false
+    },
+    {
+      "id": "memory",
+      "group": "servers",
+      "for": [
+        "person"
+      ],
+      "on": true,
+      "mail": false
+    },
+    {
+      "id": "disk",
+      "group": "servers",
+      "for": [
+        "person"
+      ],
+      "on": true,
+      "mail": false
+    },
+    {
+      "id": "install_failed",
+      "group": "servers",
+      "for": [
+        "person"
+      ],
+      "on": true,
+      "mail": false
+    }
+  ]
+}

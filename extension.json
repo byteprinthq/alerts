@@ -1,0 +1,21 @@
+{
+  "id": "alerts",
+  "name": "Alerts",
+  "version": "1.0.0",
+  "author": "Zrzur",
+  "license": "PolyForm-Perimeter-1.0.0",
+  "icon": "art/icon.png",
+  "description": "Hear at once when something happens to your server: on Zrzur, by email or at an address of your own.",
+  "provider": "Alerts\\AlertsProvider",
+  "autoload": { "Alerts\\": "php/" },
+  "requires": { "panel": "^2.0", "php": "^8.3", "sdk": "^2.0" },
+  "ui": {
+    "entry": "dist/client.js",
+    "mode": "native",
+    "prefix": "alertx",
+    "screens": [
+      { "id": "main", "area": "server", "path": "alerts", "when": { "runtime": true }, "permission": ["ext.alerts.view"], "nav": { "label": "Alerts", "icon": "bell-ring", "order": 43 } },
+      { "id": "owner", "area": "admin", "path": "alerts", "nav": { "label": "Alerts", "icon": "bell-ring", "order": 61 } }
+    ]
+  }
+}

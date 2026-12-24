@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "games": "all",
+  "closing": "quiet",
+  "limits": {
+    "places": { "type": "number", "min": 0, "max": 50, "default": 50, "unit": "", "none": 50 },
+    "kinds": { "type": "choices", "of": ["zrzur", "web", "mail"], "default": ["zrzur", "web", "mail"] }
+  }
+}
