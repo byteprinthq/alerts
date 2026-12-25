@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- The browser's back button leads from the history back to the alerts instead of leaving the page, and a reload stays in the history.
+- Every page of the panel starts faster: the addresses of Alerts are only read when somebody asks for them
+
 ## 1.0.0
 
 - With Zrzur Bot: a place without any address, private messages to the owner, never twice with the bot

@@ -36,7 +36,10 @@ final class AlertsProvider extends ExtensionProvider
             Setting::make('ports', 'ports', [])->list(['integer', 'between:1,65535'], 20)->label($say('ports'))->help($say('ports_help')),
             Setting::make('days', 'days', 30, ['integer', 'between:1,365'])->field('number')->label($say('days'))->help($say('days_help')),
         ]));
-        $this->registerApiRoutes();
+        // Only for our own addresses: routes nobody asks for make every page of the panel slower.
+        if (OwnRoutes::needed($this->id())) {
+            $this->registerApiRoutes();
+        }
         $this->listenToServerOperations(Panel::operation(...));
         $this->registerSchedule(function (Schedule $schedule): void {
             // What is due goes first and never waits for a node.

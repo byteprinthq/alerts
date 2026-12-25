@@ -11,6 +11,7 @@ import { Rules } from './Rules';
 import { Testing } from './Testing';
 import { Box, Pending } from './ui';
 import { useWords } from './words';
+import { useStep } from './step';
 
 type Open = { what: 'rule'; rule?: Rule } | { what: 'place'; place?: Place; kind?: Choice } | { what: 'test'; place: Place } | { what: 'ready' } | null;
 
@@ -19,7 +20,7 @@ export function Alerts({ manages }: { manages: boolean }) {
     const { t, dir, waits } = useWords();
     const api = useApi();
     const owner = useOwner();
-    const [view, setView] = useState<'all' | 'history'>('all');
+    const [view, setView] = useStep<'all' | 'history'>('all', (one) => (one === 'all' ? '' : one), (name) => (name === 'history' ? name : undefined));
     const [open, setOpen] = useState<Open>(null);
     const all = useQuery({ queryKey: api.key('all'), queryFn: () => api.get<All>('/'), refetchInterval: 30_000 });
     const close = () => setOpen(null);
