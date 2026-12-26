@@ -282,9 +282,10 @@
 div:has(> :is(h2, p) > .alertx-turn[dir='rtl']) {
     flex: 1;
 }
-/* The button that closes stays at the right. */
-h2 > .alertx-turn[dir='rtl'] {
-    padding-inline-start: 2.75rem;
+/* The heading leaves room for the button that closes, at the right. Where the extension Languages turns the whole page round, the button
+   is at the left and Languages turns this room with it: it only does that when the selector does not name a direction. */
+h2 > .alertx-flip {
+    padding-right: 2.75rem;
 }
 
 /* Lists */
@@ -464,7 +465,7 @@ button.alertx-when:hover {
 }
 
 /* The close sign of a dialog stands by itself, without a tile. It has the colour of the dialog, so that what scrolls below does not shine through. */
-[data-ui='dialog']:has(.alertx-box) [data-part='close'] button {
+[role='dialog'][data-alerts] [data-part='close'] button {
     min-width: 2.5rem;
     min-height: 2.5rem;
     border-color: transparent !important;
@@ -473,7 +474,7 @@ button.alertx-when:hover {
     color: var(--muted-foreground);
     transition: color 140ms ease-out;
 }
-[data-ui='dialog']:has(.alertx-box) [data-part='close'] button:hover {
+[role='dialog'][data-alerts] [data-part='close'] button:hover {
     color: var(--foreground);
 }
 .alertx-row-acts {
@@ -537,6 +538,15 @@ button.alertx-when:hover {
 .alertx-acts button,
 .alertx-ends button {
     min-height: 2.5rem;
+}
+
+/* A form taller than the window keeps its buttons in sight. */
+.alertx-form > .alertx-ends {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding-block: 0.75rem 0.25rem;
+    background: var(--card);
 }
 
 /* The forms */

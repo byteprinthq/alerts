@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # run.sh <panel> [part ...]: every test of Alerts on a test panel with the extension installed (byteprint-all, byteprint-live1 ...).
-# Takes away only what it made. Parts: units words plans waits zrzur rules bot more.
+# Takes away only what it made. Parts: units words plans waits quiet zrzur rules bot more.
 # All of them can take longer than one turn of 20 minutes: give the parts in two calls then. Never point it at a panel people use.
 set -u; cd "$(dirname "$0")"; export MSYS_NO_PATHCONV=1
 panel=${1:?which panel, e.g. byteprint-all}; shift; box=$panel-panel-1
-parts=${*:-units words plans waits zrzur rules bot more}
+parts=${*:-units words plans waits quiet zrzur rules bot more}
 dir=/tmp/alerts-run$$-$RANDOM
 bad=0
 say() { echo "$*"; }
@@ -35,7 +35,7 @@ told() { # <part> <code> <output>
 }
 for part in $parts; do
     case $part in
-        units | plans | waits | zrzur | more) out=$(inside 600 "tests/$part.php"); told $part $? "$out" ;;
+        units | plans | waits | quiet | zrzur | more) out=$(inside 600 "tests/$part.php"); told $part $? "$out" ;;
         words)
             if command -v node >/dev/null; then out=$(cd .. && node tests/keys.mjs 2>&1); code=$?
                 [ "$code" = 0 ] && say "words: every one of the page and the PHP exists" || { say "words: WRONG"; echo "$out" | tail -n 8; bad=1; }

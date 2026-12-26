@@ -49,11 +49,8 @@ final class AlertsProvider extends ExtensionProvider
         }
         $this->listenToServerOperations(Panel::operation(...));
         $this->registerSchedule(function (Schedule $schedule): void {
-            // What is due goes first and never waits for a node.
-            $schedule->call(Send::wake(...))->everyMinute()->when(Send::waits(...))->name('alerts:send')->withoutOverlapping(5);
-            $schedule->call(Panel::read(...))->everyMinute()->when(Panel::waits(...))->name('alerts:panel')->withoutOverlapping(5);
-            $schedule->call(Beat::all(...))->everyMinute()->when(Beat::waits(...))->name('alerts:beat')->withoutOverlapping(5);
-            $schedule->call(Look::now(...))->everyMinute()->when(Look::waits(...))->name('alerts:look')->withoutOverlapping(5);
+            // One job: what is on our own tables is done here, what asks a node or a monitor goes to the queue.
+            $schedule->call(Minute::run(...))->everyMinute()->when(Minute::waits(...))->name('alerts:minute')->withoutOverlapping(5);
             $schedule->call(self::tidy(...))->dailyAt('04:40')->name('alerts:tidy')->withoutOverlapping(60);
         });
         // The panel forgets settings by itself when an extension is removed, but not tables. By then the files are gone, so nothing of them is used here.

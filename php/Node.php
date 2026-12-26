@@ -25,10 +25,10 @@ final class Node
      * @param Collection<int, PanelNode> $nodes
      * @return array<int, array<string, array{state: string, uptime: int, cpu: float, memory: int, disk: int}>> by the id of the node and the uuid of the server; silent nodes are missing
      */
-    public static function all(Collection $nodes): array
+    public static function all(Collection $nodes, float $until = INF, array &$asked = []): array
     {
         $all = [];
-        foreach (self::ask($nodes->mapWithKeys(fn (PanelNode $node): array => [$node->id => [$node, '/api/servers']])->all()) as $id => $servers) {
+        foreach (self::ask($nodes->mapWithKeys(fn (PanelNode $node): array => [$node->id => [$node, '/api/servers']])->all(), $until, $asked) as $id => $servers) {
             $all[$id] = [];
             foreach ($servers as $one) {
                 // The rest of the answer, with the variables of the server, is left where it is.
@@ -57,10 +57,14 @@ final class Node
     }
 
     /** @param array<int, array{PanelNode, string}> $questions @return array<int, array<array-key, mixed>> */
-    private static function ask(array $questions): array
+    private static function ask(array $questions, float $until = INF, array &$asked = []): array
     {
         $answers = [];
         foreach (array_chunk($questions, self::AT_ONCE, true) as $some) {
+            if (microtime(true) > $until) {
+                break;
+            }
+            $asked = [...$asked, ...array_keys($some)];
             $got = Http::pool(function ($pool) use ($some): array {
                 $all = [];
                 foreach ($some as $id => [$node, $path]) {

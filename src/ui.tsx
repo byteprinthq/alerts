@@ -1,6 +1,7 @@
 import { Button, cn, Dialog, Spinner } from '@pterodactyl/sdk';
 import { useId, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from 'react';
 import { useWords } from './words';
+import { mark } from './mark';
 
 /** Loading and "did not work", the same everywhere. */
 export function Pending({ error, again }: { error: unknown; again: () => void }) {
@@ -82,8 +83,8 @@ export function Picks<T extends string | number>({ label, options, picked, onPic
 export function Box({ children, title, description, ...rest }: ComponentProps<typeof Dialog>) {
     const { dir } = useWords();
     return (
-        <Dialog title={<span dir={dir} className='alertx-turn'>{title}</span>} description={description && <span dir={dir} className='alertx-turn alertx-quiet'>{description}</span>} {...rest}>
-            <div dir={dir} className='alertx-box'>
+        <Dialog title={<span dir={dir} className={dir === 'rtl' ? 'alertx-turn alertx-flip' : 'alertx-turn'}>{title}</span>} description={description && <span dir={dir} className='alertx-turn alertx-quiet'>{description}</span>} {...rest}>
+            <div ref={mark} dir={dir} className='alertx-box'>
                 {children}
             </div>
         </Dialog>

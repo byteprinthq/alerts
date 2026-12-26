@@ -45,11 +45,12 @@ final class Beat implements ShouldQueue
     }
 
     /** One question to each node, then a job for every fifty servers that run. */
-    public static function all(): void
+    /** After $until no further node is asked: what is left is looked at the next minute. */
+    public static function all(float $until = INF): void
     {
-        Monitor::query()->with('server')->chunkById(500, function ($monitors): void {
+        Monitor::query()->with('server')->chunkById(500, function ($monitors) use ($until): void {
             $servers = $monitors->pluck('server')->filter(fn ($server): bool => $server !== null && $server->status === null && $server->transfer === null && ! Cache::has("alerts:beat:rest:$server->id"));
-            $answers = Node::all(PanelNode::query()->whereIn('id', $servers->pluck('node_id')->unique())->get()->keyBy('id'));
+            $answers = Node::all(PanelNode::query()->whereIn('id', $servers->pluck('node_id')->unique())->get()->keyBy('id'), $until);
             $run = $servers->filter(fn ($server): bool => ($answers[$server->node_id][$server->uuid]['state'] ?? null) === 'running')->pluck('id');
             foreach ($run->chunk(self::SOME) as $some) {
                 dispatch(new self($some->values()->all()));

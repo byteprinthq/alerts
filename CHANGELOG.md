@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1
+
+- The panel reacts quicker: the look of the dialogs no longer makes the browser go over the whole page again after every small change on it
+- In a window that is not tall the buttons of a long form stay in sight
+- In Arabic with the extension Languages the headings of the dialogs begin at the edge like everything else
+- One job on the schedule of the panel instead of four
+- What asks a node or calls a monitor runs in the queue of the panel, no longer inside its schedule: a node that is slow holds up no schedule of a server
+
 ## 1.1.0
 
 - New places: Telegram (a bot of your own), ntfy, and webhooks in the format of Slack. Tokens and addresses are kept encrypted and never shown

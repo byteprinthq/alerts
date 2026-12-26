@@ -28,7 +28,8 @@ final class Look
         return rescue(fn (): bool => Rule::query()->where('on', true)->whereIn('kind', [...Kinds::STATES, ...Kinds::MEASURES, 'node'])->whereHas('places')->exists(), false, false);
     }
 
-    public static function now(): void
+    /** After $until no further node is asked, and nothing is concluded about those that were not. */
+    public static function now(float $until = INF): void
     {
         $lock = Cache::lock('alerts:look', 110);
         if (! $lock->get()) {
@@ -37,7 +38,7 @@ final class Look
         try {
             $rules = Rule::query()->with('places')->where('on', true)->whereIn('kind', [...Kinds::STATES, ...Kinds::MEASURES, 'node'])->get()->filter(fn (Rule $rule): bool => $rule->places->isNotEmpty());
             if ($rules->isNotEmpty()) {
-                self::all($rules);
+                self::all($rules, $until);
             }
         } finally {
             $lock->release();
@@ -45,14 +46,18 @@ final class Look
     }
 
     /** @param Collection<int, Rule> $rules */
-    private static function all(Collection $rules): void
+    private static function all(Collection $rules, float $until): void
     {
         $watch = $rules->where('kind', '!=', 'node');
         $everything = $watch->contains('server_id', null);
         $columns = ['id', 'uuid', 'uuidShort', 'name', 'node_id', 'owner_id', 'egg_id', 'status', 'cpu', 'memory', 'disk'];
         $servers = $watch->isEmpty() ? new Collection : Server::query()->without(['allocation'])->with('transfer')->when(! $everything, fn ($query) => $query->whereIn('id', $watch->pluck('server_id')->unique()))->get($columns);
         $nodes = PanelNode::query()->when(! $rules->contains('kind', 'node'), fn ($query) => $query->whereIn('id', $servers->pluck('node_id')->unique()))->get()->keyBy('id');
-        $answers = Node::all($nodes);
+        $asked = [];
+        // Longest not heard of first.
+        $seenAt = DB::table('alertx_nodes')->pluck('seen', 'node_id');
+        $answers = Node::all($nodes->sortBy(fn (PanelNode $node): int => (int) ($seenAt[$node->id] ?? 0))->keyBy('id'), $until, $asked);
+        $nodes = $nodes->only($asked);
         $time = time();
         $seen = DB::table('alertx_nodes')->get()->keyBy('node_id');
         $open = DB::table('alertx_open')->whereIn('rule_id', $rules->modelKeys())->get()->groupBy('rule_id')->map->keyBy('about');
