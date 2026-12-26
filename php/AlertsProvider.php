@@ -36,6 +36,13 @@ final class AlertsProvider extends ExtensionProvider
             Setting::make('ports', 'ports', [])->list(['integer', 'between:1,65535'], 20)->label($say('ports'))->help($say('ports_help')),
             Setting::make('days', 'days', 30, ['integer', 'between:1,365'])->field('number')->label($say('days'))->help($say('days_help')),
         ]));
+        // Above the console: what is open right now, said along with the server so that nothing is asked.
+        Along::with('alerts', function ($user, $server): ?array {
+            Limits::read();
+            $open = Open::of($user, $server);
+
+            return $open === null || $open === [] ? null : ['open' => $open];
+        });
         // Only for our own addresses: routes nobody asks for make every page of the panel slower.
         if (OwnRoutes::needed($this->id())) {
             $this->registerApiRoutes();
@@ -45,16 +52,17 @@ final class AlertsProvider extends ExtensionProvider
             // What is due goes first and never waits for a node.
             $schedule->call(Send::wake(...))->everyMinute()->when(Send::waits(...))->name('alerts:send')->withoutOverlapping(5);
             $schedule->call(Panel::read(...))->everyMinute()->when(Panel::waits(...))->name('alerts:panel')->withoutOverlapping(5);
+            $schedule->call(Beat::all(...))->everyMinute()->when(Beat::waits(...))->name('alerts:beat')->withoutOverlapping(5);
             $schedule->call(Look::now(...))->everyMinute()->when(Look::waits(...))->name('alerts:look')->withoutOverlapping(5);
             $schedule->call(self::tidy(...))->dailyAt('04:40')->name('alerts:tidy')->withoutOverlapping(60);
         });
         // The panel forgets settings by itself when an extension is removed, but not tables. By then the files are gone, so nothing of them is used here.
         Event::listen(static function (ExtensionRemoved $event): void {
             if ($event->identifier === 'alerts') {
-                foreach (['marks', 'nodes', 'servers', 'open', 'posts', 'events', 'rule_place', 'rules', 'places'] as $table) {
+                foreach (['monitors', 'marks', 'nodes', 'servers', 'open', 'posts', 'events', 'rule_place', 'rules', 'places'] as $table) {
                     Schema::dropIfExists("alertx_$table");
                 }
-                DB::table('migrations')->where('migration', 'like', '%_create_alertx_tables')->delete();
+                DB::table('migrations')->where('migration', 'like', '%_create_alertx_%')->delete();
             }
         });
     }

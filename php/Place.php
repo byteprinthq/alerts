@@ -113,7 +113,13 @@ final class Place extends Model
     /** An address somebody typed, and not one of the two services: what it answers says something about somebody else's network. */
     public function strange(): bool
     {
-        return $this->kind === 'web' || $this->kind === 'zrzur' && ! $this->bot() && $this->host !== 'api.zrzur.com';
+        return match ($this->kind) {
+            'web' => true,
+            'zrzur' => ! $this->bot() && $this->host !== 'api.zrzur.com',
+            'ntfy' => $this->host !== 'ntfy.sh',
+            'slack' => $this->host !== 'hooks.slack.com',
+            default => false,
+        };
     }
 
     /** Zrzur lets a webhook change its own messages. */

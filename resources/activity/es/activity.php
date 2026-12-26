@@ -17,6 +17,8 @@ return [
             'paused' => 'Los avisos a ":name" se pausaron porque el envío falló',
             'key-show' => 'Vio la clave de ":name"',
             'key-new' => 'Creó una clave nueva para ":name"',
+            'monitor-set' => 'Añadió una dirección push en ":name" para un monitor',
+            'monitor-remove' => 'Quitó la dirección push en ":name"',
         ],
     ],
     'admin' => [

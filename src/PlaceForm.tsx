@@ -17,7 +17,7 @@ export function PlaceForm({ all, place, kind: first, onClose, onSaved }: { all: 
     const [kind, setKind] = useState<Choice>((place && choiceOf(place)) ?? first ?? kinds[0] ?? 'zrzur');
     /** Belongs to one person and has no address. */
     const own = kind === 'mail' || kind === 'bot';
-    const [wish, setWish] = useState(() => ({ name: place?.name ?? '', url: '', language: place?.language ?? all.language, zone: place?.zone ?? here(), quiet: place?.quiet ?? null, together: place?.together ?? 5, most: place?.most ?? Math.min(20, all.limits.most) }));
+    const [wish, setWish] = useState(() => ({ name: place?.name ?? '', url: '', token: '', chat: '', language: place?.language ?? all.language, zone: place?.zone ?? here(), quiet: place?.quiet ?? null, together: place?.together ?? 5, most: place?.most ?? Math.min(20, all.limits.most) }));
     const lost = place ? 0 : all.rules.filter((rule) => rule.places.length === 0).length;
     const [takes, setTakes] = useState(true);
     const [asked, setAsked] = useState(false);
@@ -25,7 +25,8 @@ export function PlaceForm({ all, place, kind: first, onClose, onSaved }: { all: 
     const name = own && !wish.name.trim() ? all.me : wish.name.trim();
     const save = useMutation({
         mutationFn: () => {
-            const body = { ...wish, name, url: own || !wish.url.trim() ? undefined : wish.url.trim() };
+            const typed = (value: string) => (own || !value.trim() ? undefined : value.trim());
+            const body = { ...wish, name, url: typed(wish.url), token: typed(wish.token), chat: typed(wish.chat) };
             return place ? api.put<Place>(`/places/${place.id}`, body) : api.post<Place>('/places', { ...body, kind: kind === 'bot' ? 'zrzur' : kind, lost: lost > 0 && takes });
         },
         onSuccess: (saved) => {
@@ -39,7 +40,10 @@ export function PlaceForm({ all, place, kind: first, onClose, onSaved }: { all: 
         setWish((before) => ({ ...before, ...part }));
     };
     const missing: Record<string, string> = {
-        ...(!own && !place && !wish.url.trim() && { url: t('need.url') }),
+        ...(!own && kind !== 'telegram' && !place && !wish.url.trim() && { url: t('need.url') }),
+        // Token and chat belong together: a new place needs both, a changed one both or neither.
+        ...(kind === 'telegram' && (!place || !!wish.chat.trim()) && !wish.token.trim() && { token: t('need.token') }),
+        ...(kind === 'telegram' && (!place || !!wish.token.trim()) && !wish.chat.trim() && { chat: t('need.chat') }),
         ...(!name && { name: t('need.name') }),
         ...(wish.quiet && (!wish.quiet.from || !wish.quiet.to || wish.quiet.from === wish.quiet.to) && { quiet: t('stops.quiet') }),
         ...((wish.most < 1 || wish.most > all.limits.most) && { most: t('stops.most', { least: 1, most: all.limits.most }) }),
@@ -48,6 +52,12 @@ export function PlaceForm({ all, place, kind: first, onClose, onSaved }: { all: 
     /** What is wrong with a field, as soon as somebody tried to save. */
     const wrong = (field: string) => (asked ? missing[field] : undefined) ?? (refused === field ? problem(save.error) : undefined);
     const steps = kind === 'zrzur';
+    const address = kind === 'web' || kind === 'ntfy' || kind === 'slack' ? `place.url_${kind}` : 'place.url';
+    const secret = (part: 'url' | 'token' | 'chat', label: string, help: string | undefined, hint: string) => (
+        <Field label={label} help={help} wrong={wrong(part)}>
+            {(id, about) => <Input id={id} aria-describedby={about} aria-invalid={!!wrong(part)} type={part === 'url' ? 'url' : 'text'} dir='ltr' inputMode={part === 'url' ? 'url' : 'text'} autoComplete='off' spellCheck={false} maxLength={part === 'url' ? 1000 : 200} placeholder={hint} value={wish[part]} onChange={(event) => change({ [part]: event.target.value })} />}
+        </Field>
+    );
     return (
         <Box open onClose={onClose} title={t(place ? 'places.edit' : 'places.new')}>
             <form
@@ -76,10 +86,19 @@ export function PlaceForm({ all, place, kind: first, onClose, onSaved }: { all: 
                 )}
                 {own ? (
                     <p className='alertx-quiet'>{t(`place.how_${kind}`)}</p>
+                ) : kind === 'telegram' ? (
+                    <>
+                        <p className='alertx-quiet'>{t('place.how_telegram')}</p>
+                        <div className='alertx-fields'>
+                            {secret('token', t('place.token'), undefined, place ? t('place.url_kept') : '123456:AA...')}
+                            {secret('chat', t('place.chat'), undefined, place ? t('place.url_kept') : '-1001234567890')}
+                        </div>
+                    </>
                 ) : (
-                    <Field label={t(kind === 'web' ? 'place.url_web' : 'place.url')} help={kind === 'web' ? t('place.how_web') : undefined} wrong={wrong('url')}>
-                        {(id, about) => <Input id={id} aria-describedby={about} aria-invalid={!!wrong('url')} type='url' dir='ltr' inputMode='url' autoComplete='off' spellCheck={false} maxLength={1000} placeholder={place ? t('place.url_kept') : 'https://'} value={wish.url} onChange={(event) => change({ url: event.target.value })} />}
-                    </Field>
+                    <>
+                        {secret('url', t(address), kind === 'zrzur' ? undefined : t(`place.how_${kind}`), place ? t('place.url_kept') : kind === 'ntfy' ? 'https://ntfy.sh/' : 'https://')}
+                        {kind === 'ntfy' && secret('token', t('place.token_ntfy'), t(place ? 'place.token_ntfy_again' : 'place.token_ntfy_help'), '')}
+                    </>
                 )}
                 <div className='alertx-fields'>
                     <Field label={t('place.name')} wrong={wrong('name')}>{(id, about) => <Input id={id} aria-describedby={about} aria-invalid={!!wrong('name')} maxLength={60} placeholder={own ? all.me : apart(t('place.name_like'))} value={wish.name} onChange={(event) => change({ name: event.target.value })} />}</Field>

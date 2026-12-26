@@ -1,11 +1,11 @@
 {
   "id": "alerts",
   "name": "Alerts",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": "Zrzur",
   "license": "PolyForm-Perimeter-1.0.0",
   "icon": "art/icon.png",
-  "description": "Hear at once when something happens to your server: on Zrzur, by email or at an address of your own.",
+  "description": "Hear at once when something happens to your server: on Zrzur, by email, Telegram, ntfy, Slack or at an address of your own.",
   "provider": "Alerts\\AlertsProvider",
   "autoload": { "Alerts\\": "php/" },
   "requires": { "panel": "^2.0", "php": "^8.3", "sdk": "^2.0" },

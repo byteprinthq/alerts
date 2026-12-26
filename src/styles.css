@@ -630,3 +630,29 @@ button.alertx-when:hover {
         transition: none !important;
     }
 }
+
+/* Above the console while an alert is open. */
+.alertx-banner {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--destructive);
+}
+.alertx-banner p {
+    margin: 0;
+    min-width: 0;
+}
+.alertx-banner .alertx-dot {
+    flex: none;
+}
+.alertx-monitor > * + * {
+    margin-top: 10px;
+}
+.alertx-monitor .alertx-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}

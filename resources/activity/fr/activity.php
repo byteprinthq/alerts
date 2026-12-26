@@ -17,6 +17,8 @@ return [
             'paused' => 'Les alertes vers « :name » ont été mises en pause après des échecs d’envoi',
             'key-show' => 'A affiché la clé de « :name »',
             'key-new' => 'A créé une nouvelle clé pour « :name »',
+            'monitor-set' => 'Adresse push chez ":name" ajoutée pour la surveillance',
+            'monitor-remove' => 'Adresse push chez ":name" retirée',
         ],
     ],
     'admin' => [

@@ -17,6 +17,8 @@ return [
             'paused' => 'Benachrichtigungen an „:name“ wurden pausiert, weil das Senden fehlschlug',
             'key-show' => 'Schlüssel von „:name“ angezeigt',
             'key-new' => 'Neuen Schlüssel für „:name“ erzeugt',
+            'monitor-set' => 'Push-Adresse bei ":name" für einen Verfügbarkeitsmonitor angegeben',
+            'monitor-remove' => 'Push-Adresse bei ":name" entfernt',
         ],
     ],
     'admin' => [

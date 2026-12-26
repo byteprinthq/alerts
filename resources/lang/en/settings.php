@@ -21,4 +21,7 @@ return [
     'all_help' => 'Tests count too. More than that waits.',
     'ports' => 'More ports than 443',
     'ports_help' => 'For addresses people type themselves. With every port you add, people can find out whether something answers there.',
+    'kind_telegram' => 'Telegram',
+    'kind_ntfy' => 'ntfy',
+    'kind_slack' => 'Slack format',
 ];

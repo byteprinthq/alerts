@@ -12,7 +12,7 @@ use RuntimeException;
 final class Outside
 {
     /** A request to this address only: checked, bound to the address that was checked, without being sent on. */
-    public static function to(string $url, int $seconds = 15): PendingRequest
+    public static function to(string $url, int $seconds = 15, ?PendingRequest $request = null): PendingRequest
     {
         $parts = parse_url($url);
         $host = strtolower(trim($parts['host'] ?? '', '[]'));
@@ -25,7 +25,7 @@ final class Outside
         }
         $address = self::address($host);
 
-        return Http::withHeaders(['User-Agent' => 'Byteprint-Alerts/1.0'])
+        return ($request ?? Http::createPendingRequest())->withHeaders(['User-Agent' => 'Byteprint-Alerts/1.0'])
             ->timeout($seconds)
             ->connectTimeout(5)
             ->withOptions([

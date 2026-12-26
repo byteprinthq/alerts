@@ -17,6 +17,8 @@ return [
             'paused' => '因发送失败，发往“:name”的提醒已暂停',
             'key-show' => '查看了“:name”的密钥',
             'key-new' => '为“:name”生成了新密钥',
+            'monitor-set' => '为在线监控添加了 ":name" 的推送地址',
+            'monitor-remove' => '移除了 ":name" 的推送地址',
         ],
     ],
     'admin' => [

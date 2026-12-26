@@ -11,7 +11,7 @@ use Pterodactyl\Services\Extensions\ExtensionSettings;
 /** What the owner of the panel allows. */
 final class Limits
 {
-    public const array PLACES = ['zrzur', 'web', 'mail'];
+    public const array PLACES = ['zrzur', 'web', 'mail', 'telegram', 'ntfy', 'slack'];
 
     /** Read anew in every request and every job: a worker lives for hours and would keep what it read first. */
     private static ?ExtensionSettings $settings = null;

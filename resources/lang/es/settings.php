@@ -21,4 +21,7 @@ return [
     'all_help' => 'Las pruebas también cuentan. Lo que pase de ahí espera.',
     'ports' => 'Más puertos además del 443',
     'ports_help' => 'Para direcciones que la gente escribe. Con cada puerto que añades, pueden averiguar si algo responde ahí.',
+    'kind_telegram' => 'Telegram',
+    'kind_ntfy' => 'ntfy',
+    'kind_slack' => 'Formato Slack',
 ];

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- New places: Telegram (a bot of your own), ntfy, and webhooks in the format of Slack. Tokens and addresses are kept encrypted and never shown
+  again. These three were tried against a pretended service only, not against Telegram, ntfy or Slack themselves
+- A push address of an uptime monitor (Uptime Kuma, type Push) for each server: called once a minute while it runs
+- Above the console: a line while an alert of the server is open
+- The README says which extension serves programs
+
 ## 1.0.1
 
 - The browser's back button leads from the history back to the alerts instead of leaving the page, and a reload stays in the history.

@@ -29,11 +29,25 @@ final class Shape
         return ['name' => $name, 'language' => $language, 'zone' => $zone, 'quiet' => $quiet, 'together' => self::number($in['together'] ?? 5, 0, 60, 'together'), 'most' => self::number($in['most'] ?? min(20, Limits::most()), 1, Limits::most(), 'most')];
     }
 
-    /** Complete, of the right kind, and not in a private network. @return array{url: string, host: string} */
-    public static function address(string $kind, mixed $url): array
+    /**
+     * Complete, of the right kind, and not in a private network.
+     *
+     * @param array<string, mixed> $in what else was typed: the token and the chat
+     * @return array{url: string, host: string, chat?: string, topic?: string, token?: string}
+     */
+    public static function address(string $kind, mixed $url, array $in = []): array
     {
-        $found = is_string($url) ? Carrier::address($kind, $url) : null;
-        throw_if($found === null, new Refused(is_string($url) ? Carrier::lacks($kind, $url) : "address_$kind"));
+        if ($kind === 'telegram') {
+            $found = Carrier::telegram($in['token'] ?? null, $in['chat'] ?? null);
+            throw_if(is_string($found), new Refused(is_string($found) ? $found : 'other'));
+        } else {
+            $found = is_string($url) ? Carrier::address($kind, $url) : null;
+            throw_if($found === null, new Refused(is_string($url) ? Carrier::lacks($kind, $url) : "address_$kind"));
+            if ($kind === 'ntfy' && ($token = $in['token'] ?? null) !== null && $token !== '') {
+                throw_unless(is_string($token) && preg_match('/^[\x21-\x7e]{1,200}$/D', trim($token)) === 1, new Refused('token_ntfy'));
+                $found['token'] = trim($token);
+            }
+        }
         try {
             Outside::to($found['url']);
         } catch (RuntimeException $error) {

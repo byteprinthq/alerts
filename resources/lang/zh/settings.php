@@ -21,4 +21,7 @@ return [
     'all_help' => '测试也计算在内。超出的消息会等待。',
     'ports' => '443 以外的端口',
     'ports_help' => '用于用户自己填写的地址。每多开放一个端口，用户就能探知那里是否有服务回应。',
+    'kind_telegram' => 'Telegram',
+    'kind_ntfy' => 'ntfy',
+    'kind_slack' => 'Slack 格式',
 ];

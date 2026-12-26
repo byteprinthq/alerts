@@ -17,6 +17,8 @@ return [
             'paused' => 'Alerts to ":name" were paused because sending failed',
             'key-show' => 'Looked at the key of ":name"',
             'key-new' => 'Made a new key for ":name"',
+            'monitor-set' => 'Gave a push address at ":name" for an uptime monitor',
+            'monitor-remove' => 'Removed the push address at ":name"',
         ],
     ],
     'admin' => [

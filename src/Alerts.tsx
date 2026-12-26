@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { choices, useApi, useOwner, type All, type Place, type Choice, type Rule } from './api';
 import { History } from './History';
+import { Monitor } from './Monitor';
 import { PlaceForm } from './PlaceForm';
 import { Places } from './Places';
 import { Ready } from './Ready';
@@ -78,6 +79,7 @@ export function Alerts({ manages }: { manages: boolean }) {
                             <Places all={all.data} manages={manages} onNew={() => setOpen({ what: 'place' })} onEdit={(place) => setOpen({ what: 'place', place })} onTest={(place) => setOpen({ what: 'test', place })} />
                         </>
                     )}
+                    {!owner && <Monitor all={all.data} manages={manages} />}
                 </div>
             )}
             {all.data && open?.what === 'rule' && <RuleForm all={all.data} rule={open.rule} onClose={close} />}

@@ -37,6 +37,7 @@ final class AlertsController
             'rules' => $rules->map(fn (Rule $rule): array => $rule->shown())->values(),
             // So that nobody wonders why the panel says that no more fit, or why a place may not be deleted.
             'hidden' => $this->rules($server)->count() - $rules->count(),
+            'monitor' => $server === null ? null : Monitor::query()->with(['user', 'server.subusers'])->find($server->id)?->shown(),
             'limits' => Limits::shown($server),
             'bot' => Bots::present(),
             'kinds' => array_values(array_filter(Kinds::all($server === null), fn (string $kind): bool => $this->sees($request, $server, $kind))),
@@ -85,7 +86,8 @@ final class AlertsController
         $this->quietly($request, $server, $place);
         // What is not in the request stays as it is.
         $place->fill(Shape::place($request->all() + ['most' => min($place->most, Limits::most())] + $place->only(['name', 'language', 'zone', 'quiet', 'together'])));
-        if (! $place->personal() && $request->filled('url')) {
+        // Telegram has no address to type: the token and the chat are it.
+        if (! $place->personal() && ($place->kind === 'telegram' ? $request->filled('token') || $request->filled('chat') : $request->filled('url'))) {
             $this->slowly($request, 'address', 20);
             $new = $this->put($place, $this->address($request, $place->kind), $request->user());
             // Whoever gives the address is the one it belongs to from now on.
@@ -198,6 +200,31 @@ final class AlertsController
         return new JsonResponse(['posts' => $posts->take(self::PAGE)->map(fn (Post $post): array => $post->shown($post->place, $request->user()))->values(), 'more' => $posts->count() > self::PAGE]);
     }
 
+    /** The push address of an uptime monitor: one for a server, called while it runs. */
+    public function setMonitor(Request $request): JsonResponse
+    {
+        $server = $this->may($request, 'manage');
+        abort_if($server === null, 404);
+        throw_unless(in_array('web', Limits::kindsOf($server), true), new Refused('place_kind'));
+        $this->slowly($request, 'address', 20);
+        $address = $this->address($request, 'web');
+        $monitor = Monitor::query()->updateOrCreate(['server_id' => $server->id], ['owner_id' => $server->owner_id, 'user_id' => $request->user()->id, 'user_name' => $request->user()->username, 'secret' => ['url' => $address['url']], 'host' => $address['host'], 'called_at' => null, 'good' => null]);
+        $this->log('monitor-set', $server, $address['host']);
+
+        return new JsonResponse($monitor->load(['user', 'server.subusers'])->shown());
+    }
+
+    public function dropMonitor(Request $request): JsonResponse
+    {
+        $server = $this->may($request, 'manage');
+        abort_if($server === null, 404);
+        $monitor = Monitor::query()->findOrFail($server->id);
+        $monitor->delete();
+        $this->log('monitor-remove', $server, $monitor->host);
+
+        return new JsonResponse(null, 204);
+    }
+
     /** One alert, or a ready set of several. */
     public function makeRules(Request $request): JsonResponse
     {
@@ -301,17 +328,17 @@ final class AlertsController
     {
         $old = $place->secret['key'] ?? null;
         $keep = $old !== null && $place->keyBy() === $by->id;
-        $place->secret = ['url' => $address['url'], 'by' => $by->id] + ($place->kind === 'web' ? ['key' => $keep ? $old : Str::random(48)] : []);
+        $place->secret = ['url' => $address['url'], 'by' => $by->id] + array_intersect_key($address, ['chat' => 0, 'topic' => 0, 'token' => 0]) + ($place->kind === 'web' ? ['key' => $keep ? $old : Str::random(48)] : []);
         $place->host = $address['host'];
 
         return $old !== null && ! $keep;
     }
 
-    /** What is wrong with an address in the network of the panel is for the owner of the panel; others could find out with it what is there. @return array{url: string, host: string} */
+    /** What is wrong with an address in the network of the panel is for the owner of the panel; others could find out with it what is there. @return array{url: string, host: string, chat?: string, topic?: string, token?: string} */
     private function address(Request $request, string $kind): array
     {
         try {
-            return Shape::address($kind, $request->input('url'));
+            return Shape::address($kind, $request->input('url'), $request->only(['token', 'chat']));
         } catch (Refused $no) {
             throw in_array($no->getMessage(), ['private', 'unknown'], true) && ! $request->user()->root_admin ? new Refused('unreachable') : $no;
         }

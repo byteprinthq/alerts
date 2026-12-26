@@ -1,7 +1,7 @@
 import { http, httpErrorToHuman, useCurrentServer } from '@pterodactyl/sdk';
 import { createContext, useContext } from 'react';
 
-export type PlaceKind = 'zrzur' | 'web' | 'mail';
+export type PlaceKind = 'zrzur' | 'web' | 'mail' | 'telegram' | 'ntfy' | 'slack';
 /** What a person picks. `bot` is a place of the kind Zrzur without an address: the private chat with Zrzur Bot. */
 export type Choice = PlaceKind | 'bot';
 export const choiceOf = (place: { kind: PlaceKind; bot: boolean }): Choice => (place.bot ? 'bot' : place.kind);
@@ -65,7 +65,16 @@ export interface Post {
     first: string;
     last: string;
 }
+export interface Monitor {
+    host: string;
+    by: string | null;
+    called: string | null;
+    good: boolean | null;
+    stops: string | null;
+}
 export interface All {
+    /** the push address of an uptime monitor; null on the page of the owner of the panel */
+    monitor: Monitor | null;
     places: Place[];
     /** Zrzur Bot is there */
     bot: boolean;
@@ -112,7 +121,7 @@ export function useApi() {
 type Say = (key: string, values?: Record<string, string | number>) => string;
 
 /** Fields a refused word belongs to, so that it stands where something can be changed. */
-const fields: Record<string, string> = { name: 'name', quiet: 'quiet', most: 'most', together: 'together', zone: 'zone', language: 'language', start: 'url', port: 'url', private: 'url', unknown: 'url', unreachable: 'url', no_place: 'places' };
+const fields: Record<string, string> = { name: 'name', quiet: 'quiet', most: 'most', together: 'together', zone: 'zone', language: 'language', start: 'url', port: 'url', private: 'url', unknown: 'url', unreachable: 'url', no_place: 'places', token_telegram: 'token', token_ntfy: 'token', chat_telegram: 'chat' };
 export const fieldOf = (error: unknown): string | undefined => {
     const stop = (error as { response?: { data?: { stop?: string } } } | null)?.response?.data?.stop;
     return stop && (/^(address|cut|number)_/.test(stop) ? 'url' : fields[stop]);

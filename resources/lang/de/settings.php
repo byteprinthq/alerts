@@ -21,4 +21,7 @@ return [
     'all_help' => 'Tests zählen mit. Was darüber ist, wartet.',
     'ports' => 'Weitere Ports außer 443',
     'ports_help' => 'Für Adressen, die Leute selbst eingeben. Mit jedem weiteren Port können sie herausfinden, ob dort etwas antwortet.',
+    'kind_telegram' => 'Telegram',
+    'kind_ntfy' => 'ntfy',
+    'kind_slack' => 'Slack-Format',
 ];

@@ -1,6 +1,6 @@
 # Alerts
 
-Hear at once when something happens to your server, where you already are: on Zrzur, by email, or at an address of your own.
+Hear at once when something happens to your server, where you already are: on Zrzur, by email, on Telegram or ntfy, or at an address of your own.
 
 Made by [Zrzur](https://zrzur.com), part of [Byteprint](https://github.com/byteprinthq): extensions and a new look for Pterodactyl v2.
 
@@ -13,7 +13,7 @@ A page "Alerts" on every server. An alert is one sentence: "When the server cras
 - **What**: the server started, was stopped, crashed, stays offline for some minutes, is back; memory, disk or processor over a value for some minutes; an
   installation or a backup finished or failed; and chosen things from the activity log: a helper added or removed, files or a backup deleted, the password
   of a database or of an account changed.
-- **Where**: a Zrzur webhook, any public https address (JSON with a signature), or your own email through the mailer of the panel. **Send a
+- **Where**: a Zrzur webhook, any public https address (JSON with a signature), your own email through the mailer of the panel, a Telegram bot of your own, a topic on ntfy, or a webhook in the format of Slack. Telegram, ntfy and Slack were tried against a pretended service only, not against the real ones: press "Send a test" after adding one. **Send a
   test** says in plain words whether it arrived.
 - **Ready sets** to take with one press: only trouble, nearly full, who changes what, is it open.
 - **Not noisy**: a server that crashes again and again is one message with a count. The same thing within some minutes is put together. Quiet hours in your
@@ -23,6 +23,9 @@ A page "Alerts" on every server. An alert is one sentence: "When the server cras
 The owner of the panel has the same page under Admin, Alerts, for all servers together, and for nodes that do not answer.
 
 In English, Arabic, German, French, Spanish, Russian and Chinese. Each place has its own language and time zone.
+
+- **Uptime monitor**: give a server the push address of your monitor (Uptime Kuma, type Push, 60 seconds, one retry or more) and it is called once a minute while the server runs. Nothing is sent while it does not run, so the monitor notices by the missing call, also when the panel itself stands still.
+- **Above the console**: while an alert of the server is open (a crash, offline, memory, disk, processor, a failed backup or installation with "when it is over"), a line says so.
 
 ## Every feature in pictures
 
@@ -61,6 +64,18 @@ Sent, waiting and failed messages, with the reason.
 The owner has the same page for all servers together, and for nodes.
 
 ![The page Alerts of the whole panel](art/panel.webp)
+
+### Telegram, ntfy and Slack's format
+
+Three more places. Tried against pretended services only, not the real ones: send a test after adding one.
+
+![The dialog Add a place with Telegram chosen](art/telegram.webp)
+
+### An open alert above the console
+
+While something one of your alerts watches is wrong, the console page says what and since when.
+
+![The console of a server with the line Open alerts above it](art/open.webp)
 
 ### In Arabic and on a phone
 
@@ -130,18 +145,22 @@ alerts the user name of a person or the names of up to five files, databases or 
 
 - `api.zrzur.com`, or the Zrzur at your own address, for webhooks.
 - The https address somebody gave.
+- `api.telegram.org`, `ntfy.sh` or `hooks.slack.com` (or the address of an own ntfy or Slack-like service), where somebody added such a place.
+- The push address of an uptime monitor: a plain call without any content, once a minute while the server runs.
 - The mail server of the panel, to the account address of the person who added it. Nobody can enter the address of somebody else.
 
 **Is the account address confirmed?** The panel does not know: Pterodactyl v2 has no such state for an account. Somebody who gives a wrong address in their account
 sends their alerts there.
 
 Addresses of webhooks are kept encrypted and never shown again, not to administrators either. Only https, port 443 and public addresses are called, the address found is
-the address called, redirects are not followed, and an answer may take ten seconds and be 64 KB. Names cannot mention anybody: `allowed_mentions` is empty.
+the address called, redirects are not followed, and an answer may take ten seconds and be 64 KB. Names cannot mention anybody: `allowed_mentions` is empty for Zrzur, and Telegram, ntfy and Slack get plain text in which no name calls anybody.
 
 For an address of somebody's own, people only read "It arrived" or "It did not answer as expected". Which answer it was, and whether a name is unknown or leads into a
 private network, is only shown to administrators, so that nobody can look around in a network with it. How long an answer took can still be noticed.
 
 ## Your own address
+
+This address is for hearing of the servers and nodes named in your alerts; a program that should get every event the panel records is served by [Hooks](https://github.com/byteprinthq/hooks).
 
 A POST with JSON:
 
@@ -191,7 +210,8 @@ again. After a lost answer the same message can come twice: `X-Alerts-Id` stays 
 
 ## What was tried how
 
-Zrzur and the web address were only tried with a pretended receiver that answers as their public documentation says, never with the real services. Email
+Zrzur, the web address, Telegram, ntfy, Slack's format and the push address of an uptime monitor were only tried with a pretended receiver that answers
+as their public documentation says, never with the real services: we have no accounts there. Email
 was only tried with the mailer that writes into the log. Crashes were tried with a pretended game on a real node, not with a real Minecraft server.
 500 alerts at once with three workers were sent in 25 to 39 seconds to the pretended receiver, each once; the limit of the service itself will make it slower.
 "A node does not answer" was tried with a made-up node, not by switching a real one off.
